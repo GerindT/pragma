@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pyramid-pg
+    environment:
+      POSTGRES_USER: pyramid
+      POSTGRES_PASSWORD: pyramid_secret
+      POSTGRES_DB: pyramid_backstage
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pyramid -d pyramid_backstage"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

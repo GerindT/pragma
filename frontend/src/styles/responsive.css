@@ -1,0 +1,218 @@
+/* ═══ RESPONSIVE BREAKPOINTS ═══ */
+:root {
+  --bp-mobile: 320px;
+  --bp-tablet: 768px;
+  --bp-laptop: 1024px;
+  --bp-desktop: 1440px;
+}
+
+/* ═══ MOBILE BASE (320px-767px) ═══ */
+
+/* Touch improvements */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea,
+  button {
+    font-size: 16px !important;
+  }
+  button,
+  a.btn-primary,
+  a.btn-ghost,
+  .btn-primary,
+  .btn-ghost {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  button:active,
+  .btn-primary:active {
+    background: var(--color-brand) !important;
+    transition: none;
+  }
+  .card:active {
+    transform: scale(0.98);
+    transition: transform 0.1s;
+  }
+
+  /* Admin bottom tab nav */
+  .sidebar {
+    display: none !important;
+  }
+  #app-layout {
+    flex-direction: column;
+  }
+  #app-layout .content {
+    padding: 16px;
+    margin-bottom: 60px;
+    margin-left: 0 !important;
+  }
+
+  .mobile-tabs {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    height: 60px;
+    background: var(--color-bg);
+    border-top: 3px solid var(--color-brand);
+    z-index: 1000;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+  .mobile-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: #888;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 6px 8px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: "Inter", sans-serif;
+  }
+  .mobile-tab.active {
+    color: var(--color-brand);
+  }
+  .mobile-tab-icon {
+    font-size: 18px;
+  }
+  .mobile-tab-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--color-brand);
+    opacity: 0;
+  }
+  .mobile-tab.active .mobile-tab-dot {
+    opacity: 1;
+  }
+
+  /* Admin pages responsive */
+  .stat-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  .dashboard-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .dash-sidebar {
+    display: none;
+  }
+  .detail-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Kanban mobile */
+  .kanban-board {
+    flex-direction: column;
+    gap: 0;
+  }
+  .kanban-col {
+    border-bottom: 2px solid #000;
+  }
+  .kanban-col:last-child {
+    border-bottom: none;
+  }
+
+  /* Public pages responsive */
+  .public-main {
+    padding-top: 56px;
+  }
+  .public-nav {
+    height: 56px;
+  }
+  .nav-inner {
+    padding: 0 16px;
+  }
+  .landing-hero h1 {
+    font-size: 40px !important;
+  }
+  .public-footer {
+    padding: 32px 16px;
+  }
+  .footer-inner {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Spaces page */
+  .space-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .left-panel {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .right-panel.open {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Floor plan */
+  .floor-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ═══ TABLET (768px-1023px) ═══ */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sidebar {
+    width: 56px !important;
+    overflow: hidden;
+  }
+  .sidebar .nav-item {
+    justify-content: center;
+    padding: 12px;
+  }
+  .sidebar .nav-item span:not(.nav-icon) {
+    display: none;
+  }
+  .sidebar-brand {
+    justify-content: center;
+    padding: 16px 8px;
+  }
+  .brand-title {
+    font-size: 14px !important;
+  }
+  .brand-sub,
+  .sidebar-user .user-info,
+  .logout-btn span,
+  .progress-bar span {
+    display: none;
+  }
+  #app-layout .content {
+    padding: 24px;
+  }
+
+  .nav-inner {
+    padding: 0 24px;
+  }
+  .public-footer {
+    padding: 40px 24px;
+  }
+  .footer-inner {
+    flex-wrap: wrap;
+  }
+  .space-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .left-panel {
+    width: 45vw;
+    min-width: 45vw;
+  }
+  .right-panel.open {
+    width: 55vw;
+    min-width: 300px;
+  }
+}
+
+/* ═══ LAPTOP+ (1024px+) ═══ */
+@media (min-width: 1024px) {
+  .nav-inner {
+    padding: 0 40px;
+  }
+}

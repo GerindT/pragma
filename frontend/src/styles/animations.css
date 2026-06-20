@@ -1,0 +1,56 @@
+/* ── Fade & Slide ── */
+.fade-in { animation: fadeIn 400ms ease forwards; opacity: 0; }
+.slide-up { animation: slideUp 400ms cubic-bezier(0.25,0.46,0.45,0.94) forwards; opacity: 0; }
+.slide-in-right { animation: slideInRight 400ms cubic-bezier(0.25,0.46,0.45,0.94) forwards; }
+.slide-out-left { animation: slideOutLeft 400ms cubic-bezier(0.25,0.46,0.45,0.94) forwards; }
+.shake { animation: shake 300ms ease; }
+.pulse-once { animation: pulseOnce 600ms ease; }
+
+.stagger-1 { animation-delay: 80ms; opacity: 0; }
+.stagger-2 { animation-delay: 160ms; opacity: 0; }
+.stagger-3 { animation-delay: 240ms; opacity: 0; }
+.stagger-4 { animation-delay: 320ms; opacity: 0; }
+.stagger-5 { animation-delay: 400ms; opacity: 0; }
+
+/* ── Keyframes ── */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slideOutLeft { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-60px); } }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+@keyframes pulseOnce { 0%{transform:scale(1)} 30%{transform:scale(1.04)} 100%{transform:scale(1)} }
+
+/* ── Page Transition ── */
+.page-enter { animation: pageEnter 300ms ease forwards; }
+.page-exit { animation: pageExit 300ms ease forwards; }
+@keyframes pageEnter { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes pageExit { from{opacity:1;transform:translateY(0)} to{opacity:0;transform:translateY(-8px)} }
+
+/* ── Scroll indicator ── */
+.scroll-indicator {
+  animation: bounce 2s infinite; width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+
+/* ── Checkmark SVG anim ── */
+.checkmark-circle { stroke-dasharray: 166; stroke-dashoffset: 166; animation: drawCircle 400ms ease forwards; }
+.checkmark-check { stroke-dasharray: 48; stroke-dashoffset: 48; animation: drawCheck 300ms ease 300ms forwards; }
+@keyframes drawCircle { to { stroke-dashoffset: 0; } }
+@keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+/* ── Confetti ── */
+.confetti-piece {
+  position: fixed; width: 10px; height: 10px; z-index: 9999;
+  animation: confettiFall 2s ease-out forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
+
+/* ── Progress line ── */
+.progress-line { transition: width 500ms cubic-bezier(0.25,0.46,0.45,0.94); }
+
+/* ── Stat counter ── */
+.count-up { font-variant-numeric: tabular-nums; }

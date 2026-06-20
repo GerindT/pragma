@@ -1,0 +1,40 @@
+# Environment and secrets (never commit)
+backend/.env
+backend/.env.example
+frontend/.env.production
+.env
+.env.local
+
+# Local ops — not in repo
+deploy/
+deploy.sh
+scripts/
+ARCHITECTURE.md
+AUDIT.md
+SERVER_SETUP.md
+
+# Build artifacts — produced by deploy.sh or local dev, not stored in git
+frontend/dist/
+backend/server
+backend/seed
+
+# Dependencies — install with npm ci
+frontend/node_modules/
+
+# Runtime uploads — created on the server or during local use
+# Seed floor plan PNGs are kept for demo/reseed (see floors_seed.go)
+backend/uploads/events/
+backend/uploads/tasks/
+backend/uploads/spaces/
+backend/uploads/floors/*
+!backend/uploads/floors/ground.png
+!backend/uploads/floors/level1.png
+!backend/uploads/floors/exterior.png
+
+# OS / editor
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+.cursor/

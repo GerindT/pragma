@@ -1,0 +1,5 @@
+export const APP_NAME = import.meta.env.VITE_APP_NAME || 'Pyramid x Pragma'
+export const LOGO_MAIN = 'PYRAMID'
+export const LOGO_SUB = 'PRAGMA'
+export const PUBLIC_URL = import.meta.env.VITE_PUBLIC_URL || 'https://pyramid.pragma.ltd'
+export const CONTACT_EMAIL = 'events@pyramid.al'
