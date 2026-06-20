@@ -44,14 +44,15 @@ func main() {
 	slotCount := seedEventSlots(ctx, pool, eventIDs, eventMeta, spaceIDByName)
 	taskCount := seedTasks(ctx, pool, eventIDs, eventMeta)
 	eaCount := seedEventAssets(ctx, pool, eventIDs, eventMeta, assetIDByName)
+	deployCount := seedDeployments(ctx, pool, eventIDs, eventMeta, spaceIDByName, assetIDByName)
 	movCount := seedAssetMovements(ctx, pool, assetIDByName, eventIDs, eventMeta)
 	auditCount := seedAuditLogs(ctx, pool, userIDByEmail)
 
 	fmt.Println("\nSeed complete!")
 	fmt.Printf("  %d floors, %d spaces, %d assets, %d events\n",
 		len(floorIDByName), len(spaceIDByName), len(assetIDByName), len(eventMeta))
-	fmt.Printf("  %d event slots, %d tasks, %d event_assets, %d asset_movements, %d audit_logs\n",
-		slotCount, taskCount, eaCount, movCount, auditCount)
+	fmt.Printf("  %d event slots, %d tasks, %d event_assets, %d deployments, %d asset_movements, %d audit_logs\n",
+		slotCount, taskCount, eaCount, deployCount, movCount, auditCount)
 	fmt.Println("\n  Staff logins:")
 	fmt.Println("    admin@pyramid.al / admin123")
 	fmt.Println("    manager@pyramid.al / manager123")

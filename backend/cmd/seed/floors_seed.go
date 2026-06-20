@@ -14,9 +14,7 @@ func seedFloors(ctx context.Context, pool *pgxpool.Pool) map[string]int {
 		level, order           int
 	}{
 		{"Ground Floor", "/api/uploads/floors/ground.png", "active", 0, 0},
-		{"Level 1 Gallery", "/api/uploads/floors/level1.png", "active", 1, 1},
-		{"Exterior Boxes", "/api/uploads/floors/exterior.png", "active", -1, 2},
-		{"Archive Wing", "/api/uploads/floors/ground.png", "hidden", 2, 3},
+		{"Exterior Boxes", "/api/uploads/floors/exterior.png", "active", -1, 1},
 	}
 	ids := map[string]int{}
 	for _, f := range floors {

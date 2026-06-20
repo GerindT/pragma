@@ -76,6 +76,30 @@ func exhibitionLayout() string {
 	return layoutJSON(items)
 }
 
+func compactBoardroomLayout() string {
+	items := []layoutItem{
+		{Name: "Folding Tables", Category: "furniture", X: 300, Y: 220, Quantity: 2},
+		{Name: "LED Screens", Category: "visual", X: 370, Y: 50, Quantity: 1},
+	}
+	for c := 0; c < 4; c++ {
+		items = append(items, layoutItem{Name: "Chairs", Category: "furniture", X: 250 + c*70, Y: 170, Quantity: 1})
+		items = append(items, layoutItem{Name: "Chairs", Category: "furniture", X: 250 + c*70, Y: 300, Quantity: 1})
+	}
+	return layoutJSON(items)
+}
+
+func compactClassroomLayout() string {
+	items := []layoutItem{{Name: "Whiteboards", Category: "office", X: 380, Y: 40, Quantity: 1}}
+	for r := 0; r < 2; r++ {
+		for c := 0; c < 2; c++ {
+			cx, cy := 200+c*200, 160+r*120
+			items = append(items, layoutItem{Name: "Folding Tables", Category: "furniture", X: cx, Y: cy, Quantity: 1})
+			items = append(items, layoutItem{Name: "Chairs", Category: "furniture", X: cx, Y: cy + 40, Quantity: 2})
+		}
+	}
+	return layoutJSON(items)
+}
+
 func layoutForPreset(preset string) string {
 	switch preset {
 	case "theater":
@@ -88,6 +112,10 @@ func layoutForPreset(preset string) string {
 		return boardroomLayout()
 	case "exhibition":
 		return exhibitionLayout()
+	case "compact_boardroom":
+		return compactBoardroomLayout()
+	case "compact_classroom":
+		return compactClassroomLayout()
 	default:
 		return "[]"
 	}

@@ -36,3 +36,12 @@ func AmenitiesJSON(keys ...string) string {
 func RegionRect(cx, cy, w, h float64) string {
 	return fmt.Sprintf(`{"shape":"rect","x":%.4f,"y":%.4f,"w":%.4f,"h":%.4f}`, cx-w/2, cy-h/2, w, h)
 }
+
+// RegionPolygon builds a normalized polygon hotspot from corner points.
+func RegionPolygon(points [][2]float64) string {
+	parts := make([]string, len(points))
+	for i, p := range points {
+		parts[i] = fmt.Sprintf("[%.4f,%.4f]", p[0], p[1])
+	}
+	return fmt.Sprintf(`{"shape":"polygon","points":[%s]}`, strings.Join(parts, ","))
+}

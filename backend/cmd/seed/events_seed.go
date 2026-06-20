@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/pyramid-backstage/backend/internal/db"
+	"github.com/pyramid-backstage/backend/internal/inventory"
 )
 
 func seedEvents(ctx context.Context, pool *pgxpool.Pool, spaceIDByName, userIDByEmail, assetIDByName map[string]int) ([]int, []eventSeed) {
@@ -106,29 +108,50 @@ func seedTasks(ctx context.Context, pool *pgxpool.Pool, eventIDs []int, events [
 		if evtID == 0 {
 			continue
 		}
+
+		if e.status == "pending" && (e.materialsWorkflow == "pending" || e.materialsWorkflow == "mixed") {
+			pool.Exec(ctx,
+				`INSERT INTO tasks (title, description, status, priority, event_id, assigned_to, due_date, created_by)
+				 VALUES ($1,'Review materials request for client','pending','high',$2,'manager@pyramid.al',$3,'system')`,
+				"Review materials — "+e.name, evtID, time.Now().AddDate(0, 0, 2))
+			count++
+		}
+
 		switch e.status {
 		case "confirmed", "in_progress":
-			tasks := []struct {
-				title, assignee, status string
-				dueOffset               int
-			}{
-				{"Setup chairs and tables — " + e.name, "staff@pyramid.al", "done", -2},
-				{"Test AV equipment — " + e.name, "staff@pyramid.al", "in_progress", -1},
-				{"Prepare welcome signage — " + e.name, "manager@pyramid.al", "pending", 0},
-				{"Send confirmation to client — " + e.name, "manager@pyramid.al", "done", -5},
-				{"Teardown and return assets — " + e.name, "staff@pyramid.al", "pending", 1},
-			}
-			if e.status == "in_progress" {
-				tasks[1].status = "in_progress"
-				tasks[2].status = "in_progress"
-			}
-			for _, t := range tasks {
-				due := time.Now().AddDate(0, 0, t.dueOffset)
-				pool.Exec(ctx,
-					`INSERT INTO tasks (title, description, status, priority, event_id, assigned_to, due_date, created_by)
-					 VALUES ($1,'',$2,'medium',$3,$4,$5,'system')`,
-					t.title, t.status, evtID, t.assignee, due)
-				count++
+			if e.taskTemplates {
+				eventDate := time.Now().AddDate(0, 0, e.startDay)
+				for _, tmpl := range db.GenerateEventTasks(e.eventType, eventDate, e.avRequired, e.catering) {
+					due := db.CalculateTaskDueDate(eventDate, tmpl.DaysOffset, tmpl.HoursBefore)
+					pool.Exec(ctx,
+						`INSERT INTO tasks (title, description, status, priority, event_id, assigned_to, due_date, created_by)
+						 VALUES ($1,'','pending','medium',$2,$3,$4,'system')`,
+						tmpl.Title, evtID, tmpl.AssignedRole, due)
+					count++
+				}
+			} else {
+				tasks := []struct {
+					title, assignee, status string
+					dueOffset               int
+				}{
+					{"Setup chairs and tables — " + e.name, "staff@pyramid.al", "done", -2},
+					{"Test AV equipment — " + e.name, "staff@pyramid.al", "in_progress", -1},
+					{"Prepare welcome signage — " + e.name, "manager@pyramid.al", "pending", 0},
+					{"Send confirmation to client — " + e.name, "manager@pyramid.al", "done", -5},
+					{"Teardown and return assets — " + e.name, "staff@pyramid.al", "pending", 1},
+				}
+				if e.status == "in_progress" {
+					tasks[1].status = "in_progress"
+					tasks[2].status = "in_progress"
+				}
+				for _, t := range tasks {
+					due := time.Now().AddDate(0, 0, t.dueOffset)
+					pool.Exec(ctx,
+						`INSERT INTO tasks (title, description, status, priority, event_id, assigned_to, due_date, created_by)
+						 VALUES ($1,'',$2,'medium',$3,$4,$5,'system')`,
+						t.title, t.status, evtID, t.assignee, due)
+					count++
+				}
 			}
 		case "done":
 			pool.Exec(ctx,
@@ -142,20 +165,40 @@ func seedTasks(ctx context.Context, pool *pgxpool.Pool, eventIDs []int, events [
 	return count
 }
 
+func materialStatusFor(workflow string, idx int) string {
+	switch workflow {
+	case "pending":
+		return "pending_approval"
+	case "rejected":
+		return "rejected"
+	case "mixed":
+		if idx%2 == 0 {
+			return "pending_approval"
+		}
+		return "approved"
+	default:
+		return "approved"
+	}
+}
+
 func seedEventAssets(ctx context.Context, pool *pgxpool.Pool, eventIDs []int, events []eventSeed, assetIDByName map[string]int) int {
 	fmt.Println("Seeding event asset reservations...")
-	reservations := map[int][]struct{ asset string; qty int }{}
+	count := 0
 
 	for i, e := range events {
-		if e.status != "confirmed" && e.status != "in_progress" && e.status != "done" {
+		if e.status != "confirmed" && e.status != "in_progress" && e.status != "done" && e.status != "pending" {
 			continue
 		}
+		evtID := eventIDs[i]
+		if evtID == 0 {
+			continue
+		}
+
 		var items []struct{ asset string; qty int }
 		if e.avRequired {
 			items = append(items,
-				struct{ asset string; qty int }{"Projectors", 1},
-				struct{ asset string; qty int }{"Wireless Microphones", 2},
 				struct{ asset string; qty int }{"LED Screens", 1},
+				struct{ asset string; qty int }{"Wireless Microphones", 2},
 			)
 		}
 		if e.attendees > 30 {
@@ -164,28 +207,33 @@ func seedEventAssets(ctx context.Context, pool *pgxpool.Pool, eventIDs []int, ev
 		if e.catering {
 			items = append(items, struct{ asset string; qty int }{"Round Tables", 3})
 		}
-		reservations[i] = items
-	}
-
-	count := 0
-	for idx, items := range reservations {
-		evtID := eventIDs[idx]
-		if evtID == 0 {
-			continue
+		if len(items) == 0 && e.materialsWorkflow == "pending" {
+			items = append(items, struct{ asset string; qty int }{"Chairs", 20})
 		}
-		for _, item := range items {
+
+		workflow := e.materialsWorkflow
+		if workflow == "" && (e.status == "confirmed" || e.status == "in_progress" || e.status == "done") {
+			workflow = "approved"
+		}
+
+		for j, item := range items {
 			assetID, ok := assetIDByName[item.asset]
 			if !ok {
 				continue
 			}
+			status := materialStatusFor(workflow, j)
 			_, err := pool.Exec(ctx,
-				`INSERT INTO event_assets (event_id, asset_id, quantity, quantity_reserved) VALUES ($1,$2,$3,$3) ON CONFLICT DO NOTHING`,
-				evtID, assetID, item.qty)
+				`INSERT INTO event_assets (event_id, asset_id, quantity, quantity_reserved, reserved_by, status)
+				 VALUES ($1,$2,$3,$3,'staff@pyramid.al',$4)`,
+				evtID, assetID, item.qty, status)
 			if err == nil {
 				count++
 			}
 		}
+
+		_ = inventory.SyncMaterialsStatus(ctx, pool, evtID)
 	}
+
 	syncAssetAvailability(ctx, pool)
 	fmt.Printf("  %d event_assets rows\n", count)
 	return count
@@ -199,12 +247,79 @@ func syncAssetAvailability(ctx context.Context, pool *pgxpool.Pool) {
 				FROM event_assets ea
 				JOIN events e ON e.id = ea.event_id
 				WHERE ea.asset_id = a.id
-				  AND e.status IN ('confirmed', 'in_progress', 'done')
+				  AND ea.status IN ('approved','reserved','pending_approval')
+				  AND e.status IN ('confirmed', 'in_progress', 'done', 'pending')
 			), 0)
 		)`)
 	if err != nil {
 		fmt.Printf("  WARN: sync asset availability: %v\n", err)
 	}
+}
+
+func seedDeployments(ctx context.Context, pool *pgxpool.Pool, eventIDs []int, events []eventSeed, spaceIDByName, assetIDByName map[string]int) int {
+	fmt.Println("Seeding event asset deployments...")
+	count := 0
+	chairID := assetIDByName["Chairs"]
+	micID := assetIDByName["Wireless Microphones"]
+	screenID := assetIDByName["LED Screens"]
+
+	for i, e := range events {
+		evtID := eventIDs[i]
+		if evtID == 0 || e.spaceName == "" {
+			continue
+		}
+		spaceID, ok := spaceIDByName[e.spaceName]
+		if !ok {
+			continue
+		}
+
+		slotDate := dayOff(e.startDay)
+		slotLabel := "Morning"
+		if len(e.slots) > 0 {
+			slotDate = dayOff(e.slots[0].dayOffset)
+			slotLabel = e.slots[0].label
+		}
+
+		switch e.status {
+		case "in_progress":
+			// Live broadcast — chairs and mics deployed now
+			for _, dep := range []struct {
+				assetID, qty int
+			}{{chairID, 40}, {micID, 2}, {screenID, 1}} {
+				if dep.assetID == 0 {
+					continue
+				}
+				_, err := pool.Exec(ctx,
+					`INSERT INTO event_asset_deployments (event_id, asset_id, space_id, slot_date, slot_label, quantity, status, deployed_by)
+					 VALUES ($1,$2,$3,$4::date,$5,$6,'deployed','staff@pyramid.al')`,
+					evtID, dep.assetID, spaceID, slotDate, slotLabel, dep.qty)
+				if err == nil {
+					count++
+				}
+			}
+		case "confirmed":
+			if e.name == "UX Design Workshop" || e.name == "NGO Networking Evening" {
+				_, err := pool.Exec(ctx,
+					`INSERT INTO event_asset_deployments (event_id, asset_id, space_id, slot_date, slot_label, quantity, status, deployed_by)
+					 VALUES ($1,$2,$3,$4::date,$5,$6,'deployed','staff@pyramid.al')`,
+					evtID, chairID, spaceID, slotDate, slotLabel, 30)
+				if err == nil {
+					count++
+				}
+			}
+		case "done":
+			// Past event — fully returned
+			_, err := pool.Exec(ctx,
+				`INSERT INTO event_asset_deployments (event_id, asset_id, space_id, slot_date, slot_label, quantity, status, deployed_by, returned_at, returned_by, returned_quantity)
+				 VALUES ($1,$2,$3,$4::date,$5,$6,'returned','staff@pyramid.al',NOW(),'staff@pyramid.al',$6)`,
+				evtID, chairID, spaceID, slotDate, slotLabel, 50)
+			if err == nil {
+				count++
+			}
+		}
+	}
+	fmt.Printf("  %d deployments\n", count)
+	return count
 }
 
 func seedAssetMovements(ctx context.Context, pool *pgxpool.Pool, assetIDByName map[string]int, eventIDs []int, events []eventSeed) int {
@@ -223,7 +338,7 @@ func seedAssetMovements(ctx context.Context, pool *pgxpool.Pool, assetIDByName m
 		}
 		loc := e.spaceName
 		if loc == "" {
-			loc = "Atrium Stage"
+			loc = "A13"
 		}
 		_, err := pool.Exec(ctx,
 			`INSERT INTO asset_movements (asset_id, from_location, to_location, moved_by, reason, event_id)
@@ -256,7 +371,7 @@ func seedAuditLogs(ctx context.Context, pool *pgxpool.Pool, userIDByEmail map[st
 		{"admin@pyramid.al", "admin", "login", "user", userIDByEmail["admin@pyramid.al"], `{"method":"password"}`},
 		{"manager@pyramid.al", "event_manager", "event_created", "event", 1, `{"source":"seed"}`},
 		{"manager@pyramid.al", "event_manager", "quote_sent", "event", 12, `{"total":4200}`},
-		{"staff@pyramid.al", "inventory_staff", "asset_moved", "asset", 1, `{"to":"Atrium Stage"}`},
+		{"staff@pyramid.al", "inventory_staff", "asset_moved", "asset", 1, `{"to":"A4"}`},
 	}
 	count := 0
 	for _, e := range entries {

@@ -35,6 +35,8 @@ type eventSeed struct {
 	internalNotes                                     string
 	customLayoutPreset                                string
 	customLayoutNotes                                 string
+	materialsWorkflow                                 string // approved, pending, rejected, mixed
+	taskTemplates                                     bool
 }
 
 func rentalApplicationJSON(space, company, email, phone string) string {
@@ -90,7 +92,7 @@ func demoEvents() []eventSeed {
 			slots: []slotBooking{{-14, "Morning", "09:00", "13:00"}, {-14, "Afternoon", "14:00", "18:00"}},
 		},
 		{
-			name: "Charity Gala (Cancelled)", spaceName: "Atrium Stage", status: "cancelled", statusLabel: "Cancelled",
+			name: "Charity Gala (Cancelled)", spaceName: "A20", status: "cancelled", statusLabel: "Cancelled",
 			startDay: -7, endDay: -7, startHour: 18, endHour: 23, attendees: 120,
 			clientName: "Diana Prifti", clientEmail: "diana@foundation.org.al", clientPhone: "+355 68 111 2233", clientCompany: "Pyramid Foundation",
 			eventType: "performance", catering: true,
@@ -100,20 +102,22 @@ func demoEvents() []eventSeed {
 
 		// Today & this week
 		{
-			name: "Live TV Broadcast — Morning Show", spaceName: "Atrium Stage", status: "in_progress", statusLabel: "In Progress",
+			name: "Live TV Broadcast — Morning Show", spaceName: "A4", status: "in_progress", statusLabel: "In Progress",
 			startDay: 0, endDay: 0, startHour: 8, endHour: 14, attendees: 60,
 			clientName: "RTSH Production", clientEmail: "prod@rtsh.al", clientPhone: "+355 68 200 3000", clientCompany: "RTSH",
 			eventType: "performance", avRequired: true, catering: true,
 			internalNotes: "Crew on site since 07:00. Extra power strip in AV rack.",
+			materialsWorkflow: "approved",
 			slots: []slotBooking{{0, "Morning", "09:00", "13:00"}, {0, "Afternoon", "14:00", "18:00"}},
 		},
 		{
 			name: "UX Design Workshop", spaceName: "A2", status: "confirmed", statusLabel: "Confirmed",
 			startDay: 1, endDay: 1, startHour: 9, endHour: 17, attendees: 35,
 			clientName: "Elena Schmidt", clientEmail: "elena@euprojects.eu", clientPhone: "+355 68 310 5566", clientCompany: "EU Delegation Tirana",
-			eventType: "workshop", avRequired: true,
+			eventType: "workshop", avRequired: true, taskTemplates: true,
 			customLayoutPreset: "classroom",
 			customLayoutNotes: "Wheelchair aisle on left; flip chart near entrance.",
+			materialsWorkflow: "approved",
 			slots: []slotBooking{{1, "Full Day", "09:00", "23:00"}},
 		},
 		{
@@ -152,10 +156,11 @@ func demoEvents() []eventSeed {
 
 		// Multi-day
 		{
-			name: "Startup Weekend Tirana", spaceName: "Atrium Stage", status: "confirmed", statusLabel: "Confirmed",
+			name: "Startup Weekend Tirana", spaceName: "A13", status: "confirmed", statusLabel: "Confirmed",
 			startDay: 7, endDay: 9, startHour: 9, endHour: 18, attendees: 200,
 			clientName: "Klodian Gjika", clientEmail: "klodian@startupgrind.al", clientPhone: "+355 67 450 7890", clientCompany: "Startup Grind Tirana",
-			eventType: "conference", avRequired: true, catering: true,
+			eventType: "conference", avRequired: true, catering: true, taskTemplates: true,
+			materialsWorkflow: "approved",
 			slots: []slotBooking{
 				{7, "Full Day", "09:00", "23:00"}, {8, "Full Day", "09:00", "23:00"}, {9, "Full Day", "09:00", "23:00"},
 			},
@@ -166,14 +171,14 @@ func demoEvents() []eventSeed {
 			name: "Photography Exhibition Opening", spaceName: "A9", status: "pending", statusLabel: "Under Review",
 			startDay: 11, endDay: 11, startHour: 10, endHour: 20, attendees: 80,
 			clientName: "Mirela Kodra", clientEmail: "mirela@artfoundation.al", clientPhone: "+355 69 881 2345", clientCompany: "Albanian Art Foundation",
-			eventType: "exhibition",
+			eventType: "exhibition", materialsWorkflow: "pending",
 			slots: []slotBooking{{11, "Full Day", "09:00", "23:00"}},
 		},
 		{
 			name: "Leadership Retreat", spaceName: "A5", status: "pending", statusLabel: "Quote Sent",
 			startDay: 13, endDay: 13, startHour: 9, endHour: 17, attendees: 60,
 			clientName: "Genti Marku", clientEmail: "gmarku@balfin.al", clientPhone: "+355 68 500 1000", clientCompany: "Balfin Group",
-			eventType: "private", catering: true, avRequired: true,
+			eventType: "private", catering: true, avRequired: true, materialsWorkflow: "mixed",
 			slots: []slotBooking{{13, "Full Day", "09:00", "23:00"}},
 		},
 		{
@@ -206,7 +211,50 @@ func demoEvents() []eventSeed {
 			startDay: 22, endDay: 22, startHour: 9, endHour: 18, attendees: 250,
 			clientName: "Arben Hoxha", clientEmail: "arben@albaniainnovation.al", clientPhone: "+355 69 201 1234", clientCompany: "Albania Innovation Hub",
 			eventType: "conference", avRequired: true,
-			internalNotes: "Awaiting space assignment — client prefers Atrium or A3.",
+			internalNotes: "Awaiting space assignment — client prefers A13 or A3.",
+		},
+
+		// New spaces — ground floor ring
+		{
+			name: "Architecture Open House", spaceName: "A11", status: "confirmed", statusLabel: "Confirmed",
+			startDay: 4, endDay: 4, startHour: 10, endHour: 18, attendees: 30,
+			clientName: "Luan Brahimi", clientEmail: "luan@tiranacommunity.al", clientPhone: "+355 67 900 1122", clientCompany: "Tirana Community Arts",
+			eventType: "exhibition",
+			materialsWorkflow: "approved",
+			slots: []slotBooking{{4, "Full Day", "09:00", "23:00"}},
+		},
+		{
+			name: "Youth Coding Camp", spaceName: "A17", status: "confirmed", statusLabel: "Confirmed",
+			startDay: 6, endDay: 6, startHour: 9, endHour: 16, attendees: 28,
+			clientName: "Era Dervishi", clientEmail: "era@digitalskills.al", clientPhone: "+355 69 444 5566", clientCompany: "Digital Skills Albania",
+			eventType: "workshop", avRequired: true,
+			materialsWorkflow: "approved",
+			slots: []slotBooking{{6, "Morning", "09:00", "13:00"}, {6, "Afternoon", "14:00", "18:00"}},
+		},
+		{
+			name: "Design Sprint — Day 1", spaceName: "A19", status: "pending", statusLabel: "Under Review",
+			startDay: 10, endDay: 10, startHour: 9, endHour: 17, attendees: 24,
+			clientName: "Anisa Ruseti", clientEmail: "anisa@witech.al", clientPhone: "+355 67 333 4455", clientCompany: "Women in Tech Albania",
+			eventType: "workshop", avRequired: true, materialsWorkflow: "pending",
+			slots: []slotBooking{{10, "Full Day", "09:00", "23:00"}},
+		},
+
+		// Exterior boxes — new spaces
+		{
+			name: "Pop-up Fashion Market", spaceName: "BE16", status: "confirmed", statusLabel: "Confirmed",
+			startDay: 12, endDay: 12, startHour: 10, endHour: 20, attendees: 40,
+			clientName: "Mirela Kodra", clientEmail: "mirela@artfoundation.al", clientPhone: "+355 69 881 2345", clientCompany: "Albanian Art Foundation",
+			eventType: "exhibition",
+			materialsWorkflow: "approved",
+			slots: []slotBooking{{12, "Full Day", "09:00", "23:00"}},
+		},
+		{
+			name: "Outdoor Yoga Retreat", spaceName: "BE15", status: "confirmed", statusLabel: "Confirmed",
+			startDay: 14, endDay: 14, startHour: 7, endHour: 12, attendees: 25,
+			clientName: "Diana Prifti", clientEmail: "diana@foundation.org.al", clientPhone: "+355 68 111 2233", clientCompany: "Pyramid Foundation",
+			eventType: "community",
+			materialsWorkflow: "approved",
+			slots: []slotBooking{{14, "Morning", "09:00", "13:00"}},
 		},
 
 		// Customer portal submissions
@@ -237,10 +285,11 @@ func demoEvents() []eventSeed {
 			},
 		},
 		{
-			name: "Annual Donors Gala", spaceName: "Atrium Stage", status: "confirmed", statusLabel: "Confirmed",
+			name: "Annual Donors Gala", spaceName: "A9", status: "confirmed", statusLabel: "Confirmed",
 			startDay: 35, endDay: 35, startHour: 18, endHour: 23, attendees: 170,
 			clientName: "Diana Prifti", clientEmail: "diana@foundation.org.al", clientPhone: "+355 68 111 2233", clientCompany: "Pyramid Foundation",
 			eventType: "performance", catering: true, avRequired: true,
+			materialsWorkflow: "approved",
 			slots: []slotBooking{{35, "Evening", "19:00", "23:00"}},
 		},
 	}
